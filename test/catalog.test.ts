@@ -1,6 +1,9 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import { searchCatalog } from "../src/catalog.ts";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { findCatalog, searchCatalog } from "../src/catalog.ts";
 
 function fixture() {
   const db = new Database(":memory:");
@@ -34,4 +37,25 @@ test("treats LIKE wildcards literally", () => {
 
 test("empty query lists recent chats up to the limit", () => {
   expect(searchCatalog(fixture(), "  ", 2).map((c) => c.id)).toEqual(["c2", "c1"]);
+});
+
+test("picks the catalog with the newest chat and skips unusable files", () => {
+  const dir = mkdtempSync(join(tmpdir(), "catalog-"));
+  const create = (name: string, updated: number) => {
+    const db = new Database(join(dir, name));
+    db.run("CREATE TABLE local_thread_catalog (source_kind TEXT, source_updated_at REAL)");
+    db.run("INSERT INTO local_thread_catalog VALUES ('chatgpt', ?)", [updated]);
+    db.close();
+  };
+  try {
+    expect(findCatalog(dir)).toBe(join(dir, "codex-dev.db"));
+    new Database(join(dir, "codex.db")).close();
+    create("codex-dev.db", 1790000000);
+    expect(findCatalog(dir)).toBe(join(dir, "codex-dev.db"));
+    rmSync(join(dir, "codex.db"));
+    create("codex.db", 1790000100);
+    expect(findCatalog(dir)).toBe(join(dir, "codex.db"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
