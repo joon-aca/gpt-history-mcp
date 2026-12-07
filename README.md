@@ -131,7 +131,7 @@ Codex searches and reads on the Mac, then sends back a short answer: titles and 
 ## How it works
 
 ```text
-~/.codex/sqlite/codex-dev.db          ~/.codex/auth.json
+~/.codex/sqlite/codex{,-dev}.db       ~/.codex/auth.json
   local_thread_catalog                  tokens.access_token
   (source_kind = 'chatgpt')                   │
         │                                     ▼
@@ -147,7 +147,7 @@ Codex searches and reads on the Mac, then sends back a short answer: titles and 
 
 | Variable | Default | Description |
 |---|---|---|
-| `CODEX_HOME` | `~/.codex` | Where to find `auth.json` and `sqlite/codex-dev.db`. Pass it through your client's `env` setting. |
+| `CODEX_HOME` | `~/.codex` | Where to find `auth.json` and `sqlite/codex.db` or `sqlite/codex-dev.db` (the one with the newest chat is used). Pass it through your client's `env` setting. |
 
 ## Troubleshooting
 

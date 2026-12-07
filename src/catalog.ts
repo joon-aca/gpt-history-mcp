@@ -10,8 +10,31 @@ export type CatalogEntry = {
   updated_at: string;
 };
 
+const NEWEST_CHAT = "SELECT MAX(source_updated_at) AS newest FROM local_thread_catalog WHERE source_kind = 'chatgpt'";
+
+// App builds differ in which file they write, and a stale one can be left behind: use the one with the newest chat.
+export function findCatalog(dir = join(codexHome(), "sqlite")): string {
+  let best = join(dir, "codex-dev.db");
+  let bestTime = -Infinity;
+  for (const name of ["codex.db", "codex-dev.db"]) {
+    const path = join(dir, name);
+    try {
+      const db = new Database(path, { readonly: true });
+      try {
+        const newest = db.query<{ newest: number | null }, []>(NEWEST_CHAT).get()?.newest;
+        if (typeof newest === "number" && newest > bestTime) [best, bestTime] = [path, newest];
+      } finally {
+        db.close();
+      }
+    } catch {
+      // Missing, unreadable or without a catalog table: try the next one.
+    }
+  }
+  return best;
+}
+
 // ChatGPT Desktop keeps writing to this DB (WAL), so open it read-only and never write.
-export function openCatalog(path = join(codexHome(), "sqlite", "codex-dev.db")) {
+export function openCatalog(path = findCatalog()) {
   return new Database(path, { readonly: true });
 }
 

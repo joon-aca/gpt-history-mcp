@@ -27,7 +27,7 @@ A change is not done until both `bun test` and `bunx tsc --noEmit` pass.
 - **GET only**: never add write requests (POST, PATCH, DELETE) to backend-api. There must be no code path that modifies a conversation.
 - **Bun fetch only**: curl, Python and node-fetch get an HTML 403 from Cloudflare. Route every HTTP call through `backendGet` (`src/chatgpt.ts`). Keep the `originator: codex_cli_rs` header.
 - **Never leak the token**: keep the access token out of logs, error messages and tool output. Do not cache `readAuth`: Codex rewrites `auth.json` when it refreshes the token.
-- **Catalog is read-only**: the ChatGPT desktop app writes to `codex-dev.db` while it runs. Keep `readonly: true` in `openCatalog`. Only use rows with `missing_candidate = 0`.
+- **Catalog is read-only**: the ChatGPT desktop app writes to `codex.db` (older builds: `codex-dev.db`) while it runs. Keep `readonly: true` in `openCatalog`. Only use rows with `missing_candidate = 0`.
 - **Timestamps are Unix seconds**: both the catalog and the API use seconds. Convert with `toIso` (`src/time.ts`).
 - **Do not trust external JSON**: the API response shapes were inferred from the ChatGPT desktop bundle, not from a spec. Check each field with `typeof` before using it (follow `searchConversations`).
 - **Keep user-facing text in English**: error messages and tool descriptions. Update the Troubleshooting sections in both README.md and README.ja.md when an error message changes.

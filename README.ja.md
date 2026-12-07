@@ -131,7 +131,7 @@ Codex が Mac 上で検索・読取し、短い回答を返します。タイト
 ## 仕組み
 
 ```text
-~/.codex/sqlite/codex-dev.db          ~/.codex/auth.json
+~/.codex/sqlite/codex{,-dev}.db       ~/.codex/auth.json
   local_thread_catalog                  tokens.access_token
   (source_kind = 'chatgpt')                   │
         │                                     ▼
@@ -147,7 +147,7 @@ Codex が Mac 上で検索・読取し、短い回答を返します。タイト
 
 | 環境変数 | 既定値 | 説明 |
 |---|---|---|
-| `CODEX_HOME` | `~/.codex` | `auth.json` と `sqlite/codex-dev.db` を探す場所。クライアントの `env` 設定で渡します。 |
+| `CODEX_HOME` | `~/.codex` | `auth.json` と `sqlite/codex.db` または `sqlite/codex-dev.db`（新しい会話がある方を使います）を探す場所。クライアントの `env` 設定で渡します。 |
 
 ## トラブルシューティング
 
