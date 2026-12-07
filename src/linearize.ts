@@ -1,7 +1,10 @@
+import { deepResearchReport } from "./deep-research.ts";
+
 export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   create_time: number | null;
+  kind?: "deep_research_report";
 };
 
 type RawNode = {
@@ -10,7 +13,7 @@ type RawNode = {
     author?: { role?: string };
     create_time?: number | null;
     content?: { parts?: unknown[] };
-    metadata?: { is_visually_hidden_from_conversation?: boolean };
+    metadata?: { is_visually_hidden_from_conversation?: boolean; chatgpt_sdk?: unknown };
   } | null;
 };
 
@@ -34,7 +37,14 @@ export function linearize(conversation: RawConversation): ChatMessage[] {
   }
 
   const messages: ChatMessage[] = [];
+  const reports = new Set<string>();
   for (const { message } of path.reverse()) {
+    // Checked before the role filter: the report hangs off a tool message.
+    const report = deepResearchReport(message?.metadata);
+    if (report && !reports.has(report)) {
+      reports.add(report);
+      messages.push({ role: "assistant", content: report, create_time: message?.create_time ?? null, kind: "deep_research_report" });
+    }
     const role = message?.author?.role;
     if (role !== "user" && role !== "assistant") continue;
     if (message?.metadata?.is_visually_hidden_from_conversation) continue;
